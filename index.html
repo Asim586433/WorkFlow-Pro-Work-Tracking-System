@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WorkFlow Pro | Work Tracking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f5 0%, #e0e8ef 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .title-section h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1F2B3C, #2C3E50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .title-section p {
+            color: #4a627a;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        .stats-badge {
+            background: white;
+            border-radius: 2rem;
+            padding: 0.5rem 1.2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            font-weight: 500;
+            color: #1f3a4b;
+        }
+
+        /* layout grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1.8rem;
+            }
+            body { padding: 1rem; }
+        }
+
+        /* cards */
+        .card {
+            background: white;
+            border-radius: 1.8rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.1s ease;
+            border: 1px solid #eef2f8;
+        }
+        .card-header {
+            background: #f9fbfd;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid #e9eef3;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #1e2f3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* forms & buttons */
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid #cfdfed;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        button {
+            background: #1e3a5f;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        button:hover {
+            background: #0f2b44;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bdd4e7;
+            color: #1f4662;
+        }
+        .btn-outline:hover {
+            background: #eef3fc;
+        }
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.75rem;
+        }
+        .btn-danger {
+            background: #b91c1c;
+        }
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+        .btn-success {
+            background: #15803d;
+        }
+        .time-running {
+            background: #ffedd5;
+            color: #b45309;
+            border-radius: 2rem;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .grid-forms {
+            display: grid;
+            gap: 1rem;
+        }
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4c6f8c;
+        }
+        hr {
+            margin: 1rem 0;
+            border: none;
+            border-top: 1px solid #e2edf7;
+        }
+        .task-item, .log-item {
+            background: #fafcff;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 0.7rem;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .task-title {
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
+        .photo-preview {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .photo-badge {
+            background: #eef2ff;
+            border-radius: 1rem;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.7rem;
+        }
+        .logs-list {
+            max-height: 380px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="title-section">
+            <h1>📋 WorkFlow Pro</h1>
+            <p>workers · projects · tasks · time tracking + photo evidence</p>
+        </div>
+        <div class="stats-badge" id="liveStats">⚡ tracking ready</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- LEFT PANEL: Forms & Workers/Projects -->
+        <div class="card">
+            <div class="card-header">🧑‍💼 Manage Base Data</div>
+            <div class="card-body">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                    <button id="sampleDataBtn" class="btn-outline">📦 Load Sample Data</button>
+                    <button id="clearAllBtn" class="btn-outline btn-danger">🗑️ Reset Everything</button>
+                </div>
+                <!-- Add Worker -->
+                <div class="grid-forms">
+                    <div class="form-row">
+                        <span class="label">➕ New Worker</span>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="workerName" placeholder="Full name" style="flex:2">
+                            <input type="text" id="workerPin" placeholder="4-digit PIN" maxlength="4" style="flex:1">
+                            <select id="workerRole" style="flex:1">
+                                <option value="worker">Worker</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                            <button id="addWorkerBtn">Add</button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <span class="label">📁 New Project</span>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="projectName" placeholder="Project name" style="flex:2">
+                            <input type="text" id="projectDesc" placeholder="Description" style="flex:2">
+                            <button id="addProjectBtn">Add</button>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <span class="label">✅ New Task (linked to project)</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <select id="taskProjectId" style="flex:1"></select>
+                            <input type="text" id="taskTitle" placeholder="Task title" style="flex:2">
+                            <input type="text" id="taskInstructions" placeholder="instructions" style="flex:2">
+                            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" id="photoRequiredCheck"> 📸 Photo required</label>
+                            <button id="addTaskBtn">Create Task</button>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <div class="label">👥 Workers list</div>
+                        <div id="workersList" style="max-height: 180px; overflow-y: auto; font-size: 0.8rem;"></div>
+                    </div>
+                    <div>
+                        <div class="label">📂 Projects & active status</div>
+                        <div id="projectsList" style="max-height: 180px; overflow-y: auto; font-size: 0.8rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Time Tracking, Tasks, Photos -->
+        <div class="card">
+            <div class="card-header">⏱️ Time Logger & Tasks</div>
+            <div class="card-body">
+                <div class="form-row">
+                    <span class="label">👤 Select Worker (PIN required to start/stop)</span>
+                    <select id="activeWorkerSelect" style="margin-bottom: 0.5rem;"></select>
+                    <input type="password" id="pinAuthInput" placeholder="Enter 4-digit PIN" maxlength="4" style="margin-bottom: 0.75rem;">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button id="refreshTasksBtn" class="btn-outline btn-sm">🔄 Refresh tasks</button>
+                        <button id="stopAllRunningBtn" class="btn-danger btn-sm">⏹️ Force Stop Running</button>
+                    </div>
+                </div>
+                <hr>
+                <div class="form-row">
+                    <span class="label">📋 Available Tasks (active projects only)</span>
+                    <div id="availableTasksList" style="max-height: 240px; overflow-y: auto; margin-top: 0.5rem;"></div>
+                </div>
+                <hr>
+                <div class="form-row">
+                    <span class="label">📸 Upload Photo (for active stopped log with photo_required tasks)</span>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <select id="photoTimeLogSelect" style="flex:2"></select>
+                        <input type="file" id="photoUploadInput" accept="image/*" style="flex:2">
+                        <button id="uploadPhotoBtn">Upload</button>
+                    </div>
+                </div>
+                <hr>
+                <div class="form-row">
+                    <span class="label">📜 Recent Time Logs (running / stopped)</span>
+                    <div id="timeLogsList" class="logs-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- STORAGE KEYS ----------
+    const STORAGE = {
+        workers: 'wf_workers',
+        projects: 'wf_projects',
+        tasks: 'wf_tasks',
+        timeLogs: 'wf_timelogs',
+        taskPhotos: 'wf_photos'
+    };
+
+    // Helper: load/save
+    function loadData(key, defaultValue = []) {
+        const raw = localStorage.getItem(key);
+        if (!raw) return defaultValue;
+        try {
+            return JSON.parse(raw);
+        } catch(e) { return defaultValue; }
+    }
+    function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+    // Global state
+    let workers = loadData(STORAGE.workers);
+    let projects = loadData(STORAGE.projects);
+    let tasks = loadData(STORAGE.tasks);
+    let timeLogs = loadData(STORAGE.timeLogs);
+    let taskPhotos = loadData(STORAGE.taskPhotos);
+
+    let activeWorkerId = null;
+    let currentPinValid = false;
+
+    // helpers: next Id
+    function nextId(arr) { return arr.length ? Math.max(...arr.map(i=>i.id)) + 1 : 1; }
+
+    // Save all to localStorage
+    function persistAll() {
+        saveData(STORAGE.workers, workers);
+        saveData(STORAGE.projects, projects);
+        saveData(STORAGE.tasks, tasks);
+        saveData(STORAGE.timeLogs, timeLogs);
+        saveData(STORAGE.taskPhotos, taskPhotos);
+    }
+
+    // Render everything
+    function renderAll() {
+        renderWorkersProjects();
+        renderActiveWorkerSelect();
+        renderAvailableTasks();
+        renderTimeLogs();
+        renderPhotoLogSelect();
+        updateStats();
+    }
+
+    function renderWorkersProjects() {
+        const workersDiv = document.getElementById('workersList');
+        workersDiv.innerHTML = workers.map(w => `<div style="padding:0.3rem 0; border-bottom:1px solid #eef;">🧑 ${w.name} (pin:${w.pin}) [${w.role}]</div>`).join('') || '<i>no workers</i>';
+        const projectsDiv = document.getElementById('projectsList');
+        projectsDiv.innerHTML = projects.map(p => `<div>📁 ${p.name} — ${p.status} ${p.status === 'completed'? '✅':''}</div>`).join('') || '<i>no projects</i>';
+        const taskProjectSelect = document.getElementById('taskProjectId');
+        taskProjectSelect.innerHTML = projects.filter(p => p.status === 'active').map(p => `<option value="${p.id}">${p.name}</option>`).join('') || '<option disabled>No active projects</option>';
+    }
+
+    function renderActiveWorkerSelect() {
+        const select = document.getElementById('activeWorkerSelect');
+        select.innerHTML = '<option value="">-- Select Worker --</option>' + workers.map(w => `<option value="${w.id}">${w.name} (${w.role})</option>`).join('');
+        if (activeWorkerId) select.value = activeWorkerId;
+        select.onchange = (e) => {
+            activeWorkerId = e.target.value ? parseInt(e.target.value) : null;
+            document.getElementById('pinAuthInput').value = '';
+            currentPinValid = false;
+            renderAvailableTasks(); // reset tasks view
+        };
+    }
+
+    function checkPinAuth() {
+        if (!activeWorkerId) { alert('Select a worker first'); return false; }
+        const worker = workers.find(w => w.id === activeWorkerId);
+        if (!worker) return false;
+        const pinInput = document.getElementById('pinAuthInput').value;
+        if (pinInput === worker.pin) {
+            currentPinValid = true;
+            return true;
+        } else {
+            alert('Invalid PIN');
+            currentPinValid = false;
+            return false;
+        }
+    }
+
+    // Available tasks ( projects with status active )
+    function renderAvailableTasks() {
+        const container = document.getElementById('availableTasksList');
+        if (!activeWorkerId) {
+            container.innerHTML = '<div class="task-item">⚠️ Select worker & verify PIN</div>';
+            return;
+        }
+        const authOk = currentPinValid;
+        if (!authOk) {
+            container.innerHTML = '<div class="task-item">🔐 Please enter PIN and click "Refresh tasks" to authenticate</div>';
+            return;
+        }
+        // filter active projects
+        const activeProjectIds = projects.filter(p => p.status === 'active').map(p => p.id);
+        let availableTasks = tasks.filter(t => activeProjectIds.includes(t.project_id));
+        // also exclude tasks that currently have a "running" time_log for this worker? 
+        const runningForWorker = timeLogs.some(log => log.worker_id === activeWorkerId && log.status === 'running');
+        if (runningForWorker) {
+            container.innerHTML = '<div class="task-item">⚠️ You have a running task! Please stop current task before starting a new one.</div>';
+        } else {
+            if(availableTasks.length === 0) container.innerHTML = '<div class="task-item">✨ No active tasks available. Create tasks under active projects.</div>';
+            else {
+                container.innerHTML = availableTasks.map(task => {
+                    const project = projects.find(p => p.id === task.project_id);
+                    return `<div class="task-item">
+                        <div class="task-title"><strong>${task.title}</strong> <span class="time-running">${task.photo_required ? '📸 Photo Required' : '📝 No photo'}</span></div>
+                        <div style="font-size:0.75rem;">📌 ${project?.name || 'Project'} — ${task.instructions || 'no instructions'}</div>
+                        <button class="btn-sm start-task-btn" data-task-id="${task.id}" style="margin-top:0.5rem;">▶ Start Task</button>
+                    </div>`;
+                }).join('');
+                // attach start events
+                document.querySelectorAll('.start-task-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const taskId = parseInt(btn.dataset.taskId);
+                        startTimeLog(taskId);
+                    });
+                });
+            }
+        }
+    }
+
+    function startTimeLog(taskId) {
+        if (!activeWorkerId || !currentPinValid) { alert('Authentication required: select worker and PIN'); return; }
+        const runningActive = timeLogs.some(log => log.worker_id === activeWorkerId && log.status === 'running');
+        if (runningActive) { alert('You already have a running time log! Stop it first.'); return; }
+        const taskExists = tasks.find(t => t.id === taskId);
+        if (!taskExists) return;
+        const projectId = taskExists.project_id;
+        const now = new Date().toISOString();
+        const newLog = {
+            id: nextId(timeLogs),
+            worker_id: activeWorkerId,
+            task_id: taskId,
+            project_id: projectId,
+            start_time: now,
+            end_time: null,
+            duration_seconds: null,
+            status: 'running',
+            created_at: now
+        };
+        timeLogs.push(newLog);
+        persistAll();
+        renderTimeLogs();
+        renderAvailableTasks();
+        renderPhotoLogSelect();
+        alert('Task started!');
+    }
+
+    function stopTimeLog(logId) {
+        if (!activeWorkerId || !currentPinValid) { alert('PIN required to stop task'); return; }
+        const logIndex = timeLogs.findIndex(l => l.id === logId && l.worker_id === activeWorkerId && l.status === 'running');
+        if (logIndex === -1) { alert('No running log found or not owned by you'); return; }
+        const log = timeLogs[logIndex];
+        const endTime = new Date();
+        const start = new Date(log.start_time);
+        const durationSec = Math.floor((endTime - start) / 1000);
+        log.end_time = endTime.toISOString();
+        log.duration_seconds = durationSec;
+        log.status = 'stopped';
+        persistAll();
+        renderTimeLogs();
+        renderAvailableTasks();
+        renderPhotoLogSelect();
+        // check if task requires photo
+        const task = tasks.find(t => t.id === log.task_id);
+        if (task && task.photo_required) {
+            alert(`⚠️ Task "${task.title}" requires photo evidence! Please upload a photo using the section below for this time log.`);
+        } else {
+            alert(`Stopped. Duration: ${Math.floor(durationSec/60)} min ${durationSec%60} sec`);
+        }
+    }
+
+    function renderTimeLogs() {
+        const container = document.getElementById('timeLogsList');
+        const workerFilter = activeWorkerId;
+        let filtered = workerFilter ? timeLogs.filter(l => l.worker_id === workerFilter) : [...timeLogs];
+        filtered.sort((a,b)=> new Date(b.start_time) - new Date(a.start_time));
+        if (filtered.length === 0) { container.innerHTML = '<i>No time logs for selected worker</i>'; return; }
+        container.innerHTML = filtered.map(log => {
+            const task = tasks.find(t => t.id === log.task_id);
+            const project = projects.find(p => p.id === log.project_id);
+            const isRunning = log.status === 'running';
+            let durationText = '-';
+            if (log.duration_seconds) durationText = `${Math.floor(log.duration_seconds/60)}m ${log.duration_seconds%60}s`;
+            else if (isRunning) durationText = '⏳ in progress';
+            return `<div class="log-item" style="border-left-color: ${isRunning ? '#f59e0b' : '#10b981'}">
+                <div><strong>${task?.title || 'task'}</strong> | 📁 ${project?.name || 'project'}</div>
+                <div style="font-size:0.7rem;">Start: ${new Date(log.start_time).toLocaleString()}</div>
+                <div>⏱️ ${durationText} | Status: ${isRunning ? '🏃 RUNNING' : '✅ Stopped'}</div>
+                ${isRunning ? `<button class="btn-sm btn-danger stop-log-btn" data-log-id="${log.id}">⏹️ Stop Task</button>` : ''}
+                </div>`;
+        }).join('');
+        document.querySelectorAll('.stop-log-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const logId = parseInt(btn.dataset.logId);
+                stopTimeLog(logId);
+            });
+        });
+    }
+
+    function renderPhotoLogSelect() {
+        const select = document.getElementById('photoTimeLogSelect');
+        if (!activeWorkerId) { select.innerHTML = '<option>Select worker first</option>'; return; }
+        // only stopped logs of tasks that require photo and do not have photo already?
+        const stoppedLogs = timeLogs.filter(log => log.worker_id === activeWorkerId && log.status === 'stopped');
+        const photoLogIds = taskPhotos.map(p => p.time_log_id);
+        const eligible = stoppedLogs.filter(log => {
+            const task = tasks.find(t => t.id === log.task_id);
+            return task?.photo_required && !photoLogIds.includes(log.id);
+        });
+        if (eligible.length === 0) {
+            select.innerHTML = '<option>✅ No pending photo required logs</option>';
+            return;
+        }
+        select.innerHTML = eligible.map(log => {
+            const task = tasks.find(t=>t.id===log.task_id);
+            return `<option value="${log.id}">Log #${log.id} - ${task?.title} (${new Date(log.start_time).toLocaleDateString()})</option>`;
+        }).join('');
+    }
+
+    function uploadPhoto() {
+        const logId = parseInt(document.getElementById('photoTimeLogSelect').value);
+        if (!logId || isNaN(logId)) { alert('Select a valid time log'); return; }
+        if (!activeWorkerId || !currentPinValid) { alert('PIN authentication required'); return; }
+        const fileInput = document.getElementById('photoUploadInput');
+        if (!fileInput.files || fileInput.files.length === 0) { alert('Please select an image file'); return; }
+        const file = fileInput.files[0];
+        if (!file.type.startsWith('image/')) { alert('Only images'); return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const photoUrl = e.target.result; // base64 simulate url
+            const newPhoto = {
+                id: nextId(taskPhotos),
+                time_log_id: logId,
+                worker_id: activeWorkerId,
+                photo_url: photoUrl,
+                uploaded_at: new Date().toISOString()
+            };
+            taskPhotos.push(newPhoto);
+            persistAll();
+            renderPhotoLogSelect();
+            renderTimeLogs();
+            alert('Photo uploaded successfully!');
+            fileInput.value = '';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function stopAllRunningTasks() {
+        if (!confirm('Force stop ALL running time logs for selected worker?')) return;
+        if (!activeWorkerId) { alert('Select worker'); return; }
+        const runningLogs = timeLogs.filter(l => l.worker_id === activeWorkerId && l.status === 'running');
+        if (runningLogs.length === 0) { alert('No running logs'); return; }
+        for (let log of runningLogs) {
+            const endTime = new Date();
+            const start = new Date(log.start_time);
+            const durationSec = Math.floor((endTime - start) / 1000);
+            log.end_time = endTime.toISOString();
+            log.duration_seconds = durationSec;
+            log.status = 'stopped';
+        }
+        persistAll();
+        renderTimeLogs();
+        renderAvailableTasks();
+        renderPhotoLogSelect();
+        alert(`Stopped ${runningLogs.length} running task(s)`);
+    }
+
+    function updateStats() { 
+        const totalLogs = timeLogs.length;
+        const runningCount = timeLogs.filter(l=>l.status==='running').length;
+        document.getElementById('liveStats').innerHTML = `📊 logs: ${totalLogs} | 🏃 running: ${runningCount}`;
+    }
+
+    // Sample data
+    function loadSampleData() {
+        if(confirm('⚠️ This will replace all existing data. Continue?')) {
+            workers = [
+                {id:1, name:"Alice Cooper", pin:"1234", role:"worker", created_at:new Date().toISOString()},
+                {id:2, name:"Bob Builder", pin:"5678", role:"admin", created_at:new Date().toISOString()}
+            ];
+            projects = [
+                {id:1, name:"Eco Homes", description:"Green building", status:"active", created_at:new Date().toISOString()},
+                {id:2, name:"Solar Panel Install", description:"Renewable energy", status:"active", created_at:new Date().toISOString()},
+                {id:3, name:"Legacy Tower", description:"Completed project", status:"completed", created_at:new Date().toISOString()}
+            ];
+            tasks = [
+                {id:1, project_id:1, title:"Foundation layout", instructions:"Measure and dig", photo_required:true, created_at:new Date().toISOString()},
+                {id:2, project_id:1, title:"Install framework", instructions:"Wood framing", photo_required:false, created_at:new Date().toISOString()},
+                {id:3, project_id:2, title:"Solar panel mounting", instructions:"Roof installation", photo_required:true, created_at:new Date().toISOString()}
+            ];
+            timeLogs = [];
+            taskPhotos = [];
+            persistAll();
+            activeWorkerId = null;
+            currentPinValid = false;
+            document.getElementById('pinAuthInput').value = '';
+            renderAll();
+            alert('Sample data loaded (2 workers, 2 active projects, 3 tasks)');
+        }
+    }
+
+    function resetEverything() {
+        if(confirm('DELETE ALL data? cannot undo.')) {
+            workers = [];
+            projects = [];
+            tasks = [];
+            timeLogs = [];
+            taskPhotos = [];
+            persistAll();
+            activeWorkerId = null;
+            currentPinValid = false;
+            renderAll();
+        }
+    }
+
+    // Event listeners add data (workers, projects, tasks)
+    document.getElementById('addWorkerBtn').addEventListener('click', () => {
+        let name = document.getElementById('workerName').value.trim();
+        let pin = document.getElementById('workerPin').value.trim();
+        let role = document.getElementById('workerRole').value;
+        if(!name || !pin || pin.length !== 4 || isNaN(pin)) { alert('Valid name and 4-digit PIN'); return; }
+        workers.push({id: nextId(workers), name, pin, role, created_at: new Date().toISOString()});
+        persistAll(); renderAll();
+        document.getElementById('workerName').value = ''; document.getElementById('workerPin').value = '';
+    });
+    document.getElementById('addProjectBtn').addEventListener('click', () => {
+        let name = document.getElementById('projectName').value.trim();
+        let desc = document.getElementById('projectDesc').value.trim();
+        if(!name) { alert('Project name required');return;}
+        projects.push({id: nextId(projects), name, description: desc, status:'active', created_at: new Date().toISOString()});
+        persistAll(); renderAll();
+        document.getElementById('projectName').value = ''; document.getElementById('projectDesc').value = '';
+    });
+    document.getElementById('addTaskBtn').addEventListener('click', () => {
+        let projectId = parseInt(document.getElementById('taskProjectId').value);
+        let title = document.getElementById('taskTitle').value.trim();
+        let instructions = document.getElementById('taskInstructions').value.trim();
+        let photoRequired = document.getElementById('photoRequiredCheck').checked;
+        if(!projectId || !title) { alert('Select project and task title'); return; }
+        tasks.push({id: nextId(tasks), project_id:projectId, title, instructions, photo_required:photoRequired, created_at: new Date().toISOString()});
+        persistAll(); renderAll();
+        document.getElementById('taskTitle').value = ''; document.getElementById('taskInstructions').value = '';
+        document.getElementById('photoRequiredCheck').checked = false;
+    });
+    document.getElementById('refreshTasksBtn').addEventListener('click', () => { if(checkPinAuth()) renderAvailableTasks(); else renderAvailableTasks(); });
+    document.getElementById('stopAllRunningBtn').addEventListener('click', ()=>stopAllRunningTasks());
+    document.getElementById('uploadPhotoBtn').addEventListener('click', ()=>uploadPhoto());
+    document.getElementById('sampleDataBtn').addEventListener('click', ()=>loadSampleData());
+    document.getElementById('clearAllBtn').addEventListener('click', ()=>resetEverything());
+    
+    // initial render
+    renderAll();
+</script>
+</body>
+</html>
